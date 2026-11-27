@@ -38,4 +38,6 @@
     withHoogle = true;
   };
 
+  # should just be `shell.tools.haskell-language-server`, but nix-haskell messes up setting priorities
+  haskell-nix.options.shell.tools.haskell-language-server = "latest";
 }

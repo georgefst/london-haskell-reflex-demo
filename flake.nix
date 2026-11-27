@@ -4,6 +4,7 @@
 
     obelisk.url = ./deps/obelisk;
     nix-haskell.follows = "obelisk/nix-haskell";
+    haskell-nix.url = "github:input-output-hk/haskell.nix"; # for HLS fixes for GHC 9.14
 
     nixpkgs.follows = "obelisk/nixpkgs";
     flake-compat.follows = "obelisk/flake-compat";
