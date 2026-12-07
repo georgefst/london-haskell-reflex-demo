@@ -9,9 +9,10 @@ pkgs.stdenv.mkDerivation {
   name = "static";
   src = ./src;
   installPhase = ''
-    mkdir -p $out/{css,html,icons,images,js}
+    mkdir -p $out/{css,fonts,html,icons,images,js}
 
     cp -r css $out
+    cp -r fonts $out
     cp -r html $out
     cp -r icons $out
     cp -r images $out

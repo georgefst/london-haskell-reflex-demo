@@ -63,6 +63,7 @@ common common
     , AllowAmbiguousTypes
     , BangPatterns
     , BinaryLiterals
+    , BlockArguments
     , ConstrainedClassMethods
     , ConstraintKinds
     , DataKinds
@@ -105,6 +106,7 @@ common common
     , NamedDefaults
     , NegativeLiterals
     , NoDeriveAnyClass
+    , NoMonomorphismRestriction
     , NoNamedFieldPuns
     , NoRecordWildCards
     , NumericUnderscores
@@ -193,10 +195,14 @@ library
                       --
                     , common
                       --
+                    , containers
+                    , ghcjs-dom
+                    , linear
                     , obelisk-frontend
                     , obelisk-generated-static
                     , obelisk-route
                     , reflex-dom
+                    , text
 
     if !(arch(javascript) || arch(wasm32))
       cpp-options:      -DNOT_REPL

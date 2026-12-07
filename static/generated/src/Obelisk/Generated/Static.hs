@@ -19,6 +19,8 @@ class StaticFile (s :: GHC.Types.Symbol)
     where {staticPath :: Data.Text.Internal.Text}
 instance StaticFile "css/.keep"
     where {staticPath = "css/0mdqa9w1p6cmli6976v4wi0sw9r4p5prkj7lzfd1877wk11c9c73-.keep"}
+instance StaticFile "fonts/P22JohnstonUnderground-Regular.ttf"
+    where {staticPath = "fonts/1l0gzq793hlfk24y865q3xd5064gpfl3p4a1ljwfc4j1arqhrhfp-P22JohnstonUnderground-Regular.ttf"}
 instance StaticFile "html/.keep"
     where {staticPath = "html/0mdqa9w1p6cmli6976v4wi0sw9r4p5prkj7lzfd1877wk11c9c73-.keep"}
 instance StaticFile "icons/.keep"
