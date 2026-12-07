@@ -48,9 +48,8 @@ frontend =
                         "div"
                         ("id" =: "page")
                         ( logo
-                            -- TODO use original diagram hue (197) and size at (maxX,maxY)
-                            (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (360 * y) <> ", 100%, 42%)")
-                            (mousePosNormalized <&> \(V2 x _) -> T.show (16 * x))
+                            (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
+                            (mousePosNormalized <&> \(V2 x _) -> T.show (8 * x))
                         )
             -- for debugging
             -- display $ traceDyn "windowSize" windowSize
