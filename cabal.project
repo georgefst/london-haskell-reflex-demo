@@ -31,13 +31,6 @@ if !(arch(javascript) || arch(wasm32))
 
 multi-repl: True
 
--- Obelisk's `lib/cabal.project.config` sets a blanket `allow-newer` for Wasm.
--- We need these constraints to avoid breaking `reflex-dom-core`.
-constraints:
-  jsaddle-dom < 0.10,
-  ghcjs-dom < 0.10,
-  ghcjs-dom-jsaddle < 0.10,
-
 -- Mirrors the nix module's `optimizations.all = true`, so plain-cabal builds
 -- get the same flags as `nix-build`. ob-run/ob-repl override these with
 -- -O0 -fno-* on the command line for fast rebuilds.

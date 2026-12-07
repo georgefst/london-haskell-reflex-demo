@@ -4,7 +4,6 @@
 
     obelisk.url = ./deps/obelisk;
     nix-haskell.follows = "obelisk/nix-haskell";
-    haskell-nix.url = "github:input-output-hk/haskell.nix"; # for HLS fixes for GHC 9.14
 
     nixpkgs.follows = "obelisk/nixpkgs";
     flake-compat.follows = "obelisk/flake-compat";
@@ -51,11 +50,13 @@
   nixConfig = {
     extra-substituters = [
       "https://cache.nixos.org"
+      "https://cache.zw3rk.com"
       "https://nixcache.reflex-frp.org"
       "https://cache.iog.io"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "loony-tools:pr9m4BkM/5/eSTZlkQyRt57Jz7OMBxNSUiMC4FkcNfk="
       "ryantrinkle.com-1:JJiAKaRv9mWgpVAz8dwewnZe0AzzEAzPkagE9SP5NWI=" # reflex-frp
       "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ="
     ];
