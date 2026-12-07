@@ -22,12 +22,7 @@ frontend =
     Frontend
         ( do
             el "title" $ text "London Haskell Demo"
-            el "style"
-                $ text
-                -- TODO can we do this via a CSS file? plus stuff like SVG width/height?
-                $ "@font-face { font-family: 'P22 Johnston Underground'; src: url("
-                    <> static @"fonts/P22JohnstonUnderground-Regular.ttf"
-                    <> "); }"
+            elAttr "link" ("rel" =: "stylesheet" <> "href" =: static @"css/style.css") blank
         )
         ( mdo
             -- TODO ideally we'd use ResizeObserver...
@@ -51,7 +46,7 @@ frontend =
                     -- a `div` covering the whole page, so we see the mouse wherever it is
                     elAttr'
                         "div"
-                        ("style" =: "position: fixed; inset: 0")
+                        ("id" =: "page")
                         ( logo
                             -- TODO use original diagram hue (197) and size at (maxX,maxY)
                             (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (360 * y) <> ", 100%, 42%)")
@@ -64,7 +59,7 @@ frontend =
         )
 
 logo :: (DomBuilder t m, PostBuild t m) => Dynamic t Text -> Dynamic t Text -> m ()
-logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72" <> "style" =: "width: 100%; height: 100%") do
+logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
     svgEl "g" ("fill" =: "none" <> "stroke-width" =: "2") do
         line "hsl(50, 100%, 50%)" "M 40.5 32 h 12"
         line "hsl(141, 100%, 24%)" "M 40.5 34 h 12"
@@ -95,7 +90,6 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72" <> "style" =: "w
                 <> "font-size" =: size
                 <> "text-anchor" =: "middle"
                 <> "dominant-baseline" =: "middle"
-                <> "font-family" =: "P22 Johnston Underground"
                 <> "fill" =: "hsl(216, 100%, 27%)"
         )
         (text "London Haskell")

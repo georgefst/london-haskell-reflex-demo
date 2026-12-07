@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "P22 Johnston Underground";
+  src: url("../fonts/P22JohnstonUnderground-Regular.ttf");
+}
+
+#page {
+  position: fixed;
+  inset: 0;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  font-family: "P22 Johnston Underground";
+}
