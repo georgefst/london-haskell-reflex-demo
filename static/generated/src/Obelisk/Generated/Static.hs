@@ -20,7 +20,7 @@ class StaticFile (s :: GHC.Types.Symbol)
 instance StaticFile "css/.keep"
     where {staticPath = "css/0mdqa9w1p6cmli6976v4wi0sw9r4p5prkj7lzfd1877wk11c9c73-.keep"}
 instance StaticFile "css/style.css"
-    where {staticPath = "css/1jbsm8c1hds072a6g285c6z8nci8dhdqwaxddbiphs4806hzbbc3-style.css"}
+    where {staticPath = "css/0qr0msad3rq9x7k7l7xwcwwlnmja3nf7inlg1dsmdxs7il3bfwmv-style.css"}
 instance StaticFile "fonts/P22JohnstonUnderground-Regular.ttf"
     where {staticPath = "fonts/1l0gzq793hlfk24y865q3xd5064gpfl3p4a1ljwfc4j1arqhrhfp-P22JohnstonUnderground-Regular.ttf"}
 instance StaticFile "html/.keep"

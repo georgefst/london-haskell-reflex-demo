@@ -7,8 +7,9 @@ import Data.Map (Map)
 import Data.Text (Text)
 import Data.Text qualified as T
 import GHCJS.DOM (currentWindowUnchecked)
-import GHCJS.DOM.EventM (EventName, on)
-import GHCJS.DOM.GlobalEventHandlers (resize)
+import GHCJS.DOM.EventM (EventName, event, on)
+import GHCJS.DOM.GlobalEventHandlers (mouseMove, resize)
+import GHCJS.DOM.MouseEvent (getClientX, getClientY)
 import GHCJS.DOM.Types (IsEvent, IsEventTarget, JSM, MonadJSM, liftJSM)
 import GHCJS.DOM.Window (getInnerHeight, getInnerWidth)
 import Linear.V2
@@ -24,37 +25,33 @@ frontend =
             el "title" $ text "London Haskell Demo"
             elAttr "link" ("rel" =: "stylesheet" <> "href" =: static @"css/style.css") blank
         )
-        ( mdo
-            -- TODO ideally we'd use ResizeObserver...
-            -- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
-            -- so we'd have to go pretty low-level
-            windowSize <- fmap join $
+        ( do
+            mousePosNormalized <- fmap join $
                 prerender
-                    (pure $ constDyn 1) -- server has no window
+                    (pure $ constDyn 0) -- server has no window
                     do
                         window <- currentWindowUnchecked
-                        holdDomValue window resize
-                            $ fmap (fmap fromIntegral)
-                            $ V2
-                                <$> getInnerWidth window
-                                <*> getInnerHeight window
-            let mousePosNormalized = zipDynWith (/) mousePos windowSize
-            mousePos <-
-                holdDyn 0 . fmap (fmap fromIntegral . uncurry V2) . domEvent Mousemove . fst
-                    =<<
-                    -- TODO simpler alternatives? potentially allowing us to drop mdo?
-                    -- a `div` covering the whole page, so we see the mouse wherever it is
-                    elAttr'
-                        "div"
-                        ("id" =: "page")
-                        ( logo
-                            (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
-                            (mousePosNormalized <&> \(V2 x _) -> T.show (8 * x))
-                        )
-            -- for debugging
-            -- display $ traceDyn "windowSize" windowSize
-            -- display $ traceDyn "mousePos" mousePos
-            pure ()
+                        -- TODO ideally we'd use ResizeObserver...
+                        -- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
+                        -- so we'd have to go pretty low-level
+                        windowSize <-
+                            holdDomValue window resize
+                                $ fmap (fmap fromIntegral)
+                                $ V2
+                                    <$> getInnerWidth window
+                                    <*> getInnerHeight window
+                        mousePos <-
+                            holdDyn 0
+                                =<< wrapDomEvent window (`on` mouseMove) do
+                                    e <- event
+                                    fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
+                        -- for debugging
+                        -- display $ traceDyn "windowSize" windowSize
+                        -- display $ traceDyn "mousePos" mousePos
+                        pure $ zipDynWith (/) mousePos windowSize
+            logo
+                (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
+                (mousePosNormalized <&> \(V2 x _) -> T.show (8 * x))
         )
 
 logo :: (DomBuilder t m, PostBuild t m) => Dynamic t Text -> Dynamic t Text -> m ()
@@ -103,8 +100,8 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
 
 -- | A value read from the DOM, which is re-read each time the given event fires.
 holdDomValue ::
-    (TriggerEvent t m, MonadJSM m, MonadHold t m, IsEventTarget target, IsEvent event) =>
-    target -> EventName target event -> JSM a -> m (Dynamic t a)
+    (TriggerEvent t m, MonadJSM m, MonadHold t m, IsEventTarget target, IsEvent ev) =>
+    target -> EventName target ev -> JSM a -> m (Dynamic t a)
 holdDomValue t e f = do
     x0 <- liftJSM f
     xs <- wrapDomEvent t (`on` e) $ liftJSM f
