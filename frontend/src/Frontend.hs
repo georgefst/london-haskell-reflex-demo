@@ -11,16 +11,16 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import GHC.Records (HasField (getField))
 import JSDOM (currentWindowUnchecked)
-import JSDOM.EventM (EventName, on)
+import JSDOM.EventM (on)
 import JSDOM.GlobalEventHandlers (mouseMove, resize)
 import JSDOM.MouseEvent (getClientX, getClientY)
-import JSDOM.Types (IsEvent, IsEventTarget, JSM, MonadJSM, liftJSM)
+import JSDOM.Types (MonadDOM, liftJSM)
 import JSDOM.Window (getInnerHeight, getInnerWidth)
 import Linear.V2
 import Obelisk.Frontend
 import Obelisk.Generated.Static
 import Obelisk.Route
-import Reflex.Dom hiding (EventName)
+import Reflex.Dom
 
 frontend :: Frontend (R FrontendRoute)
 frontend =
@@ -30,10 +30,9 @@ frontend =
             elAttr "link" ("rel" =: "stylesheet" <> "href" =: static @"css/style.css") blank
         , _frontend_body = do
             mousePosNormalized <- fmap join $ prerender (pure $ constDyn 0) do
-                window <- currentWindowUnchecked
-                mousePos <- holdDyn 0 =<< wrapDomEvent window (`on` mouseMove) (ReaderT \e -> V2 <$> getClientX e <*> getClientY e)
-                windowSize <- holdDomValue window resize $ V2 <$> getInnerWidth window <*> getInnerHeight window
-                pure $ (/) <$> (fromIntegral <<$>> mousePos) <*> (fromIntegral <<$>> windowSize)
+                size <- fromIntegral <<<$>>> windowSize
+                pos <- fromIntegral <<<$>>> mousePos
+                pure $ (/) <$> pos <*> size
             logo
                 (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
                 (mousePosNormalized <&> \v -> T.show (8 * v.x))
@@ -87,13 +86,17 @@ svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
 svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
-holdDomValue ::
-    (MonadJSM m, TriggerEvent t m, IsEventTarget p, IsEvent e, MonadHold t m) =>
-    p -> EventName p e -> JSM a -> m (Dynamic t a)
-holdDomValue t e f = do
-    x0 <- liftJSM f
-    xs <- wrapDomEvent t (`on` e) $ liftJSM f
+windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
+windowSize = do
+    window <- currentWindowUnchecked
+    let getWindowSize = V2 <$> getInnerWidth window <*> getInnerHeight window
+    x0 <- liftJSM getWindowSize
+    xs <- wrapDomEvent window (`on` resize) $ liftJSM getWindowSize
     holdDyn x0 xs
+mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
+mousePos = do
+    window <- currentWindowUnchecked
+    holdDyn 0 =<< wrapDomEvent window (`on` mouseMove) (ReaderT \e -> V2 <$> getClientX e <*> getClientY e)
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
 instance HasField "y" (V2 a) a where
