@@ -96,8 +96,9 @@ holdDomValue t e f = do
     xs <- wrapDomEvent t (`on` e) $ liftJSM f
     holdDyn x0 xs
 
--- kinda slop... "SVG elements must be created in the SVG namespace, or the browser treats them as unknown HTML tags"
--- TODO ideally we'd maybe use https://hackage.haskell.org/package/reflex-dom-svg
+-- TODO kinda slop...
+-- "SVG elements must be created in the SVG namespace, or the browser treats them as unknown HTML tags"
+-- see https://docs.reflex-frp.org/en/latest/reflex_dom_docs.html#svg
 -- but that's probably bitrotted enough to warrant a full rewrite
 -- we should also look in to reviving https://hackage.haskell.org/package/diagrams-reflex
 svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
