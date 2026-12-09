@@ -20,7 +20,7 @@ import Linear.V2
 import Obelisk.Frontend
 import Obelisk.Generated.Static
 import Obelisk.Route
-import Reflex.Dom hiding (Window)
+import Reflex.Dom
 
 frontend :: Frontend (R FrontendRoute)
 frontend =
