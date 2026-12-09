@@ -107,7 +107,6 @@ windowSize = do
     x0 <- liftJSM getWindowSize
     xs <- wrapDomEvent window (`on` resize) $ liftJSM getWindowSize
     holdDyn x0 xs
-
 mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
 mousePos = do
     window <- currentWindowUnchecked
