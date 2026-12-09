@@ -1,3 +1,5 @@
+{-# OPTIONS_GHC -Wno-orphans #-}
+
 module Frontend where
 
 import Common.Route
@@ -6,6 +8,7 @@ import Data.Functor
 import Data.Map (Map)
 import Data.Text (Text)
 import Data.Text qualified as T
+import GHC.Records (HasField (getField))
 import GHCJS.DOM (currentWindowUnchecked)
 import GHCJS.DOM.EventM (EventName, event, on)
 import GHCJS.DOM.GlobalEventHandlers (mouseMove, resize)
@@ -46,8 +49,8 @@ frontend =
                                     fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
                         pure $ zipDynWith (/) mousePos windowSize
             logo
-                (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
-                (mousePosNormalized <&> \(V2 x _) -> T.show (8 * x))
+                (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
+                (mousePosNormalized <&> \v -> T.show (8 * v.x))
         }
 
 logo :: (DomBuilder t m, PostBuild t m) => Dynamic t Text -> Dynamic t Text -> m ()
@@ -113,3 +116,8 @@ svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
 svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
+
+instance HasField "x" (V2 a) a where
+    getField (V2 x _) = x
+instance HasField "y" (V2 a) a where
+    getField (V2 _ y) = y
