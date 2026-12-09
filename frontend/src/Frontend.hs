@@ -9,13 +9,12 @@ import Data.Map (Map)
 import Data.Text (Text)
 import Data.Text qualified as T
 import GHC.Records (HasField (getField))
-import GHCJS.DOM (currentWindowUnchecked)
-import GHCJS.DOM.EventM (event, on)
-import GHCJS.DOM.GlobalEventHandlers (mouseMove, resize)
-import GHCJS.DOM.MouseEvent (getClientX, getClientY)
-import GHCJS.DOM.Types (liftJSM)
-import GHCJS.DOM.Window (getInnerHeight, getInnerWidth)
-import JSDOM.Types (MonadDOM)
+import JSDOM (currentWindowUnchecked)
+import JSDOM.EventM (event, on)
+import JSDOM.GlobalEventHandlers (mouseMove, resize)
+import JSDOM.MouseEvent (getClientX, getClientY)
+import JSDOM.Types (MonadDOM, liftJSM)
+import JSDOM.Window (getInnerHeight, getInnerWidth)
 import Linear.V2
 import Obelisk.Frontend
 import Obelisk.Generated.Static
