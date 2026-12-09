@@ -197,12 +197,16 @@ library
                       --
                     , containers
                     , ghcjs-dom
+                    , jsaddle-dom
+                    , lens
                     , linear
+                    , mtl
                     , obelisk-frontend
                     , obelisk-generated-static
                     , obelisk-route
                     , reflex-dom
                     , text
+                    , transformers
 
     if !(arch(javascript) || arch(wasm32))
       cpp-options:      -DNOT_REPL
