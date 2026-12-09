@@ -91,6 +91,7 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
 -- see https://docs.reflex-frp.org/en/latest/reflex_dom_docs.html#svg
 -- but that's probably bitrotted enough to warrant a full rewrite
 -- we should also look in to reviving https://hackage.haskell.org/package/diagrams-reflex
+-- otherwise maybe avoid defining `svgEl` in terms of `svgElDyn`, as an optimisation
 svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
