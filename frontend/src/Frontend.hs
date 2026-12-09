@@ -45,9 +45,6 @@ frontend =
                                 =<< wrapDomEvent window (`on` mouseMove) do
                                     e <- event
                                     fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
-                        -- for debugging
-                        -- display $ traceDyn "windowSize" windowSize
-                        -- display $ traceDyn "mousePos" mousePos
                         pure $ zipDynWith (/) mousePos windowSize
             logo
                 (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
