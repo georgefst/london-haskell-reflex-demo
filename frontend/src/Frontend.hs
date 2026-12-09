@@ -10,17 +10,17 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import GHC.Records (HasField (getField))
 import GHCJS.DOM (currentWindowUnchecked)
-import GHCJS.DOM.EventM (EventName, event, on)
+import GHCJS.DOM.EventM (event, on)
 import GHCJS.DOM.GlobalEventHandlers (mouseMove, resize)
 import GHCJS.DOM.MouseEvent (getClientX, getClientY)
-import GHCJS.DOM.Types (IsEvent, IsEventTarget, JSM, MonadJSM, liftJSM)
+import GHCJS.DOM.Types (liftJSM)
 import GHCJS.DOM.Window (getInnerHeight, getInnerWidth)
 import JSDOM.Types (MonadDOM)
 import Linear.V2
 import Obelisk.Frontend
 import Obelisk.Generated.Static
 import Obelisk.Route
-import Reflex.Dom hiding (EventName, Window)
+import Reflex.Dom hiding (Window)
 
 frontend :: Frontend (R FrontendRoute)
 frontend =
@@ -87,15 +87,6 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
 
 {- Utils (to make main code simpler for demo) -}
 
--- | A value read from the DOM, which is re-read each time the given event fires.
-holdDomValue ::
-    (TriggerEvent t m, MonadJSM m, MonadHold t m, IsEventTarget target, IsEvent ev) =>
-    target -> EventName target ev -> JSM a -> m (Dynamic t a)
-holdDomValue t e f = do
-    x0 <- liftJSM f
-    xs <- wrapDomEvent t (`on` e) $ liftJSM f
-    holdDyn x0 xs
-
 -- TODO kinda slop...
 -- "SVG elements must be created in the SVG namespace, or the browser treats them as unknown HTML tags"
 -- see https://docs.reflex-frp.org/en/latest/reflex_dom_docs.html#svg
@@ -112,11 +103,10 @@ svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
 windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
 windowSize = do
     window <- currentWindowUnchecked
-    holdDomValue window resize
-        $ fmap (fmap fromIntegral)
-        $ V2
-            <$> getInnerWidth window
-            <*> getInnerHeight window
+    let getWindowSize = fmap (fmap fromIntegral) $ V2 <$> getInnerWidth window <*> getInnerHeight window
+    x0 <- liftJSM getWindowSize
+    xs <- wrapDomEvent window (`on` resize) $ liftJSM getWindowSize
+    holdDyn x0 xs
 
 mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
 mousePos = do
