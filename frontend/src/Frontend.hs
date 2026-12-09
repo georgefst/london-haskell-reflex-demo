@@ -4,13 +4,14 @@ module Frontend where
 
 import Common.Route
 import Control.Monad
+import Control.Monad.Reader
 import Data.Functor
 import Data.Map (Map)
 import Data.Text (Text)
 import Data.Text qualified as T
 import GHC.Records (HasField (getField))
 import JSDOM (currentWindowUnchecked)
-import JSDOM.EventM (event, on)
+import JSDOM.EventM (on)
 import JSDOM.GlobalEventHandlers (mouseMove, resize)
 import JSDOM.MouseEvent (getClientX, getClientY)
 import JSDOM.Types (MonadDOM, liftJSM)
@@ -110,12 +111,7 @@ windowSize = do
 mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 mousePos = do
     window <- currentWindowUnchecked
-    e <- wrapDomEvent window (`on` mouseMove) do
-        e <- event
-        x <- getClientX e
-        y <- getClientY e
-        pure $ V2 x y
-    holdDyn 0 e
+    holdDyn 0 =<< wrapDomEvent window (`on` mouseMove) (ReaderT \e -> V2 <$> getClientX e <*> getClientY e)
 
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
