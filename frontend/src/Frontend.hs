@@ -15,6 +15,7 @@ import GHCJS.DOM.GlobalEventHandlers (mouseMove, resize)
 import GHCJS.DOM.MouseEvent (getClientX, getClientY)
 import GHCJS.DOM.Types (IsEvent, IsEventTarget, JSM, MonadJSM, liftJSM)
 import GHCJS.DOM.Window (getInnerHeight, getInnerWidth)
+import JSDOM.Types (MonadDOM)
 import Linear.V2
 import Obelisk.Frontend
 import Obelisk.Generated.Static
@@ -32,22 +33,9 @@ frontend =
                 prerender
                     (pure $ constDyn 0) -- server has no window
                     do
-                        window <- currentWindowUnchecked
-                        -- TODO ideally we'd use ResizeObserver...
-                        -- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
-                        -- so we'd have to go pretty low-level
-                        windowSize <-
-                            holdDomValue window resize
-                                $ fmap (fmap fromIntegral)
-                                $ V2
-                                    <$> getInnerWidth window
-                                    <*> getInnerHeight window
-                        mousePos <-
-                            holdDyn 0
-                                =<< wrapDomEvent window (`on` mouseMove) do
-                                    e <- event
-                                    fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
-                        pure $ zipDynWith (/) mousePos windowSize
+                        size <- windowSize
+                        pos <- mousePos
+                        pure $ zipDynWith (/) pos size
             logo
                 (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
                 (mousePosNormalized <&> \v -> T.show (8 * v.x))
@@ -116,6 +104,26 @@ svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
 svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
+
+-- TODO ideally we'd use ResizeObserver...
+-- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
+-- so we'd have to go pretty low-level
+windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
+windowSize = do
+    window <- currentWindowUnchecked
+    holdDomValue window resize
+        $ fmap (fmap fromIntegral)
+        $ V2
+            <$> getInnerWidth window
+            <*> getInnerHeight window
+
+mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
+mousePos = do
+    window <- currentWindowUnchecked
+    holdDyn 0
+        =<< wrapDomEvent window (`on` mouseMove) do
+            e <- event
+            fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
 
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
