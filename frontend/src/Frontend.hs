@@ -110,11 +110,12 @@ windowSize = do
 mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 mousePos = do
     window <- currentWindowUnchecked
-    holdDyn 0 =<< wrapDomEvent window (`on` mouseMove) do
+    e <- wrapDomEvent window (`on` mouseMove) do
         e <- event
         x <- getClientX e
         y <- getClientY e
         pure $ V2 x y
+    holdDyn 0 e
 
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
