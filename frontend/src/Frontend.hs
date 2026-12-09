@@ -113,7 +113,9 @@ mousePos = do
     holdDyn 0
         =<< wrapDomEvent window (`on` mouseMove) do
             e <- event
-            V2 <$> getClientX e <*> getClientY e
+            x <- getClientX e
+            y <- getClientY e
+            pure $ V2 x y
 
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
