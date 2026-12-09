@@ -31,7 +31,7 @@ frontend =
         , _frontend_body = do
             mousePosNormalized <- fmap join $
                 prerender
-                    (pure $ constDyn 0) -- server has no window
+                    (pure $ constDyn 0)
                     do
                         size <- fromIntegral <<<$>>> windowSize
                         pos <- fromIntegral <<<$>>> mousePos
@@ -85,22 +85,11 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
         circle colour r =
             svgEl "circle" ("fill" =: colour <> "r" =: T.show r <> "cx" =: T.show x <> "cy" =: T.show y) blank
 
-{- Utils (to make main code simpler for demo) -}
-
--- TODO kinda slop...
--- "SVG elements must be created in the SVG namespace, or the browser treats them as unknown HTML tags"
--- see https://docs.reflex-frp.org/en/latest/reflex_dom_docs.html#svg
--- but that's probably bitrotted enough to warrant a full rewrite
--- we should also look in to reviving https://hackage.haskell.org/package/diagrams-reflex
--- otherwise maybe avoid defining `svgEl` in terms of `svgElDyn`, as an optimisation
 svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
 svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
 
--- TODO ideally we'd use ResizeObserver...
--- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
--- so we'd have to go pretty low-level
 windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 windowSize = do
     window <- currentWindowUnchecked
