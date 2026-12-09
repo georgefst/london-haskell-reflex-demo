@@ -21,11 +21,10 @@ import Reflex.Dom hiding (EventName, Window)
 frontend :: Frontend (R FrontendRoute)
 frontend =
     Frontend
-        ( do
+        { _frontend_head = do
             el "title" $ text "London Haskell Demo"
             elAttr "link" ("rel" =: "stylesheet" <> "href" =: static @"css/style.css") blank
-        )
-        ( do
+        , _frontend_body = do
             mousePosNormalized <- fmap join $
                 prerender
                     (pure $ constDyn 0) -- server has no window
@@ -49,7 +48,7 @@ frontend =
             logo
                 (mousePosNormalized <&> \(V2 _ y) -> "hsl(" <> T.show (197 + 360 * y) <> ", 100%, 42%)")
                 (mousePosNormalized <&> \(V2 x _) -> T.show (8 * x))
-        )
+        }
 
 logo :: (DomBuilder t m, PostBuild t m) => Dynamic t Text -> Dynamic t Text -> m ()
 logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
