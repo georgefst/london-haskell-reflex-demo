@@ -29,10 +29,13 @@ frontend =
             el "title" $ text "London Haskell Demo"
             elAttr "link" ("rel" =: "stylesheet" <> "href" =: static @"css/style.css") blank
         , _frontend_body = do
-            mousePosNormalized <- fmap join $ prerender (pure $ constDyn 0) do
-                size <- fromIntegral <<<$>>> windowSize
-                pos <- fromIntegral <<<$>>> mousePos
-                pure $ (/) <$> pos <*> size
+            mousePosNormalized <-
+                join <$> prerender
+                    (pure $ constDyn 0)
+                    do
+                        size <- fromIntegral <<<$>>> windowSize
+                        pos <- fromIntegral <<<$>>> mousePos
+                        pure $ (/) <$> pos <*> size
             logo
                 (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
                 (mousePosNormalized <&> \v -> T.show (8 * v.x))
