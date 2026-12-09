@@ -32,8 +32,8 @@ frontend =
                 prerender
                     (pure $ constDyn 0) -- server has no window
                     do
-                        size <- windowSize
-                        pos <- mousePos
+                        size <- fromIntegral <<<$>>> windowSize
+                        pos <- fromIntegral <<<$>>> mousePos
                         pure $ (/) <$> pos <*> size
             logo
                 (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
@@ -100,22 +100,27 @@ svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
 -- TODO ideally we'd use ResizeObserver...
 -- but `jsaddle-dom` hasn't been regenerated since that came in to existence,
 -- so we'd have to go pretty low-level
-windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
+windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 windowSize = do
     window <- currentWindowUnchecked
-    let getWindowSize = fmap (fmap fromIntegral) $ V2 <$> getInnerWidth window <*> getInnerHeight window
+    let getWindowSize = V2 <$> getInnerWidth window <*> getInnerHeight window
     x0 <- liftJSM getWindowSize
     xs <- wrapDomEvent window (`on` resize) $ liftJSM getWindowSize
     holdDyn x0 xs
-mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m, Num a) => m (Dynamic t (V2 a))
+mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 mousePos = do
     window <- currentWindowUnchecked
     holdDyn 0
         =<< wrapDomEvent window (`on` mouseMove) do
             e <- event
-            fmap (fmap fromIntegral) $ V2 <$> getClientX e <*> getClientY e
+            V2 <$> getClientX e <*> getClientY e
 
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
 instance HasField "y" (V2 a) a where
     getField (V2 _ y) = y
+
+(<<$>>) :: (Functor f1, Functor f2) => (a -> b) -> f1 (f2 a) -> f1 (f2 b)
+(<<$>>) = fmap . fmap
+(<<<$>>>) :: (Functor f1, Functor f2, Functor f3) => (a -> b) -> f1 (f2 (f3 a)) -> f1 (f2 (f3 b))
+(<<<$>>>) = fmap . fmap . fmap
