@@ -89,7 +89,6 @@ svgEl :: (DomBuilder t m, PostBuild t m) => Text -> Map Text Text -> m a -> m a
 svgEl name = svgElDyn name . constDyn
 svgElDyn :: (DomBuilder t m, PostBuild t m) => Text -> Dynamic t (Map Text Text) -> m a -> m a
 svgElDyn = elDynAttrNS $ Just "http://www.w3.org/2000/svg"
-
 windowSize :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 Int))
 windowSize = do
     window <- currentWindowUnchecked
@@ -101,12 +100,10 @@ mousePos :: (MonadDOM m, MonadHold t m, TriggerEvent t m) => m (Dynamic t (V2 In
 mousePos = do
     window <- currentWindowUnchecked
     holdDyn 0 =<< wrapDomEvent window (`on` mouseMove) (ReaderT \e -> V2 <$> getClientX e <*> getClientY e)
-
 instance HasField "x" (V2 a) a where
     getField (V2 x _) = x
 instance HasField "y" (V2 a) a where
     getField (V2 _ y) = y
-
 (<<$>>) :: (Functor f1, Functor f2) => (a -> b) -> f1 (f2 a) -> f1 (f2 b)
 (<<$>>) = fmap . fmap
 (<<<$>>>) :: (Functor f1, Functor f2, Functor f3) => (a -> b) -> f1 (f2 (f3 a)) -> f1 (f2 (f3 b))
