@@ -35,7 +35,7 @@ frontend =
                     do
                         size <- windowSize
                         pos <- mousePos
-                        pure $ zipDynWith (/) pos size
+                        pure $ (/) <$> pos <*> size
             logo
                 (mousePosNormalized <&> \v -> "hsl(" <> T.show (197 + 360 * v.y) <> ", 100%, 42%)")
                 (mousePosNormalized <&> \v -> T.show (8 * v.x))
