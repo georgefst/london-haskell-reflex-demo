@@ -94,6 +94,8 @@ logo legColour textSize = svgEl "svg" ("viewBox" =: "0 0 63 72") do
         circle colour r =
             svgEl "circle" ("fill" =: colour <> "r" =: T.show r <> "cx" =: T.show x <> "cy" =: T.show y) blank
 
+{- Utils (to make main code simpler for demo) -}
+
 -- | A value read from the DOM, which is re-read each time the given event fires.
 holdDomValue ::
     (TriggerEvent t m, MonadJSM m, MonadHold t m, IsEventTarget target, IsEvent ev) =>
